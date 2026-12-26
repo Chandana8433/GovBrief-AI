@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GovBrief AI — Automated Content Transformation (PS: P92)</title>
+  <style>
+    :root {
+      --navy: #1A365D;
+      --navy-dark: #10243E;
+      --blue: #2563EB;
+      --blue-hover: #1D4ED8;
+      --green: #059669;
+      --green-hover: #047857;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    .org-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    select, input[type="file"] {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Main Two-Column Layout */
+    .workspace {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .option-group label.group-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover { background: var(--blue-hover); }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover { background: var(--green-hover); }
+
+    .btn-light {
+      background: #E2E8F0;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-light:hover { background: #CBD5E1; }
+
+    /* Output Cards */
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .out-card {
+      border: 1px solid #E2E8F0;
+      border-top: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .out-card.social { border-top-color: var(--blue); }
+    .out-card.faq { border-top-color: var(--green); }
+
+    .out-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .out-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* History Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .status-pill {
+      background: #DCFCE7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-banner {
+      font-size: 12.5px;
+      color: var(--green);
+      font-weight: 600;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PS: P92</span>
+      <div>
+        <h1>GovBrief AI — Automated Content Transformation</h1>
+        <p>Turn long reports & advisories into Notices, Social Media Posts & Citizen FAQs</p>
+      </div>
+    </div>
+    <div class="org-bar">
+      <span>Department:</span>
+      <select id="deptSelect">
+        <option value="Disaster & Emergency Mgmt">Disaster & Emergency Mgmt</option>
+        <option value="Public Health & Advisories">Public Health & Advisories</option>
+        <option value="Municipal & Civic Services">Municipal & Civic Services</option>
+        <option value="Transport & Infrastructure">Transport & Infrastructure</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: INPUT & CONFIGURATION -->
+    <div>
+      <section class="panel">
+        <div class="panel-title">
+          <span>1. Input Report / Advisory</span>
+          <button class="btn-light" onclick="loadSampleReport()">Load Sample Advisory</button>
+        </div>
+
+        <input type="file" id="fileInput" accept=".txt,.md,.csv" style="margin-bottom: 10px; width: 100%;" />
+        <textarea id="sourceText" rows="8" oninput="updateCounts()" placeholder="Paste a report, circular, or article here, or upload a text file..."></textarea>
+
+        <div class="meta-row">
+          <span id="wordCount">0 words • 0 characters</span>
+          <span>Est. manual drafting time saved: ~2.5 hrs</span>
+        </div>
+
+        <div class="options-grid">
+          <div class="option-group">
+            <label class="group-label">Tone & Audience</label>
+            <select id="toneSelect" style="width: 100%;">
+              <option value="Formal & Official">Formal & Official</option>
+              <option value="Urgent Public Advisory">Urgent Public Advisory</option>
+              <option value="Simplified Citizen Language">Simplified Citizen Language</option>
+            </select>
+          </div>
+
+          <div class="option-group">
+            <label class="group-label">Target Channel</label>
+            <select id="channelSelect" style="width: 100%;">
+              <option value="Portal, X & WhatsApp">Portal, X & WhatsApp</option>
+              <option value="Official Circular & Notice Board">Official Circular & Notice Board</option>
+              <option value="Citizen Helpdesk & FAQ">Citizen Helpdesk & FAQ</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Output Formats</span>
+          <div class="checks">
+            <label class="chip"><input type="checkbox" id="chkNotice" checked /> Official Short Notice</label>
+            <label class="chip"><input type="checkbox" id="chkSocial" checked /> Social Media Post</label>
+            <label class="chip"><input type="checkbox" id="chkFaq" checked /> Citizen FAQ</label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="generateDrafts()">✨ Generate Drafts</button>
+          <button class="btn-light" onclick="clearAll()">Clear</button>
+        </div>
+        <div class="status-banner" id="statusBanner"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: EDITABLE OUTPUTS & HISTORY -->
+    <div>
+      <section class="panel">
+        <div class="panel-title">
+          <span>2. Generated Drafts (Editable)</span>
+          <button class="btn-green" onclick="downloadAll()">⬇ Download All (.txt)</button>
+        </div>
+
+        <div class="outputs-grid">
+          <div class="out-card">
+            <div class="out-header">
+              <span>Official Short Notice</span>
+              <div class="out-actions">
+                <button class="btn-light" onclick="copyBox('outNotice')">Copy</button>
+                <button class="btn-light" onclick="downloadSingle('outNotice', 'Official_Notice.txt')">Save</button>
+              </div>
+            </div>
+            <textarea id="outNotice" rows="9" placeholder="Official notice draft will appear here..."></textarea>
+          </div>
+
+          <div class="out-card social">
+            <div class="out-header">
+              <span>Social Media Post</span>
+              <div class="out-actions">
+                <button class="btn-light" onclick="copyBox('outSocial')">Copy</button>
+                <button class="btn-light" onclick="downloadSingle('outSocial', 'Social_Post.txt')">Save</button>
+              </div>
+            </div>
+            <textarea id="outSocial" rows="9" placeholder="Social media post draft will appear here..."></textarea>
+          </div>
+
+          <div class="out-card faq">
+            <div class="out-header">
+              <span>Citizen FAQ</span>
+              <div class="out-actions">
+                <button class="btn-light" onclick="copyBox('outFaq')">Copy</button>
+                <button class="btn-light" onclick="downloadSingle('outFaq', 'Citizen_FAQ.txt')">Save</button>
+              </div>
+            </div>
+            <textarea id="outFaq" rows="9" placeholder="FAQ draft will appear here..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span>3. Transformation History</span>
+          <span style="font-size: 12px; color: var(--muted); font-weight: 400;">Session Audit Log</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Department</th>
+              <th>Source Preview</th>
+              <th>Formats</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="5" style="color: var(--muted); text-align: center;">No transformations generated yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLE_TEXT =
+      "Heavy rainfall and localized waterlogging are expected across low-lying wards over the next 24 hours. Municipal field teams and emergency helplines have been placed on standby. Citizens are advised to avoid flooded underpasses, secure electrical appliances in ground-floor rooms, and rely only on verified department bulletins for updates.";
+
+    function loadSampleReport() {
+      document.getElementById("sourceText").value = SAMPLE_TEXT;
+      updateCounts();
+      setStatus("Loaded sample advisory report.");
+    }
+
+    function updateCounts() {
+      const txt = document.getElementById("sourceText").value.trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById("wordCount").textContent = `${words} words • ${txt.length} characters`;
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBanner").textContent = msg;
+    }
+
+    function generateDrafts() {
+      const raw = document.getElementById("sourceText").value.trim();
+      if (!raw) {
+        alert("Please paste report text or load the sample advisory first.");
+        return;
+      }
+
+      const dept = document.getElementById("deptSelect").value;
+      const tone = document.getElementById("toneSelect").value;
+      const channel = document.getElementById("channelSelect").value;
+      const sentences = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const s1 = sentences[0] || raw.slice(0, 140);
+      const s2 = sentences[1] || "Please follow official guidance and safety instructions.";
+      const s3 = sentences[2] || "Further updates will be shared via official channels.";
+
+      const wantNotice = document.getElementById("chkNotice").checked;
+      const wantSocial = document.getElementById("chkSocial").checked;
+      const wantFaq = document.getElementById("chkFaq").checked;
+
+      const selectedFormats = [];
+
+      if (wantNotice) {
+        selectedFormats.push("Notice");
+        document.getElementById("outNotice").value =
+`OFFICIAL NOTICE — ${dept.toUpperCase()}
+Tone: ${tone} | Channel: ${channel}
+Date: ${new Date().toLocaleDateString()}
+
+Summary: ${s1}
+Operational Action: ${s2}
+Guidance: ${s3}`;
+      } else {
+        document.getElementById("outNotice").value = "(Not selected)";
+      }
+
+      if (wantSocial) {
+        selectedFormats.push("Social");
+        document.getElementById("outSocial").value =
+`[${tone}] ${s1}
+
+Key update: ${s2}
+
+Stay informed via ${channel}. #PublicAdvisory #${dept.replace(/[^a-zA-Z]/g, "")}`;
+      } else {
+        document.getElementById("outSocial").value = "(Not selected)";
+      }
+
+      if (wantFaq) {
+        selectedFormats.push("FAQ");
+        document.getElementById("outFaq").value =
+`Q1: What is the key update?
+A: ${s1}
+
+Q2: What actions or precautions are advised?
+A: ${s2}
+
+Q3: Where can I find ongoing updates?
+A: ${s3}`;
+      } else {
+        document.getElementById("outFaq").value = "(Not selected)";
+      }
+
+      addHistoryRow(dept, raw, selectedFormats.join(", ") || "None");
+      setStatus(`Generated ${selectedFormats.length} draft format(s) for ${dept}.`);
+    }
+
+    function addHistoryRow(dept, raw, formats) {
+      const tbody = document.getElementById("historyBody");
+      if (tbody.querySelector("td[colspan]")) {
+        tbody.innerHTML = "";
+      }
+      const tr = document.createElement("tr");
+      const preview = raw.length > 55 ? raw.slice(0, 55) + "..." : raw;
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      tr.innerHTML = `
+        <td>${timeStr}</td>
+        <td>${dept}</td>
+        <td>${escapeHtml(preview)}</td>
+        <td>${formats}</td>
+        <td><span class="status-pill">Draft Ready</span></td>
+      `;
+      tbody.prepend(tr);
+    }
+
+    function copyBox(id) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value);
+      setStatus(`Copied ${id.replace("out", "")} text to clipboard.`);
+    }
+
+    function downloadSingle(id, filename) {
+      const text = document.getElementById(id).value;
+      triggerDownload(text, filename);
+      setStatus(`Downloaded ${filename}.`);
+    }
+
+    function downloadAll() {
+      const combined =
+`=== OFFICIAL SHORT NOTICE ===
+${document.getElementById("outNotice").value}
+
+=== SOCIAL MEDIA POST ===
+${document.getElementById("outSocial").value}
+
+=== CITIZEN FAQ ===
+${document.getElementById("outFaq").value}`;
+      triggerDownload(combined, "GovBrief_AI_All_Drafts_P92.txt");
+      setStatus("Downloaded combined drafts file.");
+    }
+
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll() {
+      document.getElementById("sourceText").value = "";
+      document.getElementById("outNotice").value = "";
+      document.getElementById("outSocial").value = "";
+      document.getElementById("outFaq").value = "";
+      updateCounts();
+      setStatus("Cleared inputs and drafts.");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        document.getElementById("sourceText").value = evt.target.result;
+        updateCounts();
+        setStatus(`Loaded file: ${file.name}`);
+      };
+      reader.readAsText(file);
+    });
+
+    updateCounts();
+  </script>
+</body>
+</html>
